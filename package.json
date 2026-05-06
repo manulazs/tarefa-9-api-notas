@@ -1,0 +1,23 @@
+{
+  "name": "tarefa-9-api-notas",
+  "version": "1.0.0",
+  "description": "API Express para CRUD de notas com persistencia em arquivo JSON.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "express",
+    "crud",
+    "notas",
+    "json",
+    "render"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
