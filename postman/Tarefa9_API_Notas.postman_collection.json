@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "Tarefa 9 - API de Notas",
+    "description": "Colecao para documentar e testar as operacoes CRUD da API de notas. Atualize a variavel baseUrl para a URL publicada no Render quando o deploy estiver concluido.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health - GET /health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health",
+        "description": "Verifica se a API esta online. Resposta esperada: 200 com status ok."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read - GET /notas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/notas",
+        "description": "Lista todas as notas cadastradas no arquivo JSON. Respostas esperadas: 200 com array de notas ou 500 em caso de erro interno."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Resposta em array\", function () {",
+              "  pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create - POST /notas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Nota criada pelo Postman\",\n  \"conteudo\": \"Conteudo usado para demonstrar a operacao de criacao da API.\"\n}"
+        },
+        "url": "{{baseUrl}}/notas",
+        "description": "Cria uma nota no arquivo JSON. Respostas esperadas: 201 quando criada, 400 quando titulo ou conteudo estiverem ausentes, 500 em caso de erro interno."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const nota = pm.response.json();",
+              "pm.collectionVariables.set(\"notaId\", nota.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read by ID - GET /notas/:id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/notas/{{notaId}}",
+        "description": "Busca uma nota especifica pelo ID salvo na variavel notaId. Respostas esperadas: 200 quando encontrada, 404 quando o ID nao existir, 500 em caso de erro interno."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update - PUT /notas/:id",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Nota atualizada pelo Postman\",\n  \"conteudo\": \"Conteudo alterado para demonstrar a operacao de edicao.\"\n}"
+        },
+        "url": "{{baseUrl}}/notas/{{notaId}}",
+        "description": "Atualiza titulo e conteudo de uma nota existente. Respostas esperadas: 200 quando atualizada, 400 quando dados obrigatorios estiverem ausentes, 404 quando o ID nao existir, 500 em caso de erro interno."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete - DELETE /notas/:id",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/notas/{{notaId}}",
+        "description": "Remove uma nota pelo ID salvo na variavel notaId. Respostas esperadas: 200 quando excluida, 404 quando o ID nao existir, 500 em caso de erro interno."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "notaId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
