@@ -1,11 +1,29 @@
 const express = require("express");
+const cors = require("cors");
 const { randomUUID } = require("node:crypto");
 const { readNotas, saveNotas } = require("./notasRepository");
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-app.use(express.json());
+app.use(cors());
+app.use(express.json({ limit: "1mb" }));
+
+function normalizarEntradaNota(body) {
+  const titulo = typeof body?.titulo === "string" ? body.titulo.trim() : "";
+  const conteudo = typeof body?.conteudo === "string" ? body.conteudo.trim() : "";
+
+  if (!titulo || !conteudo) {
+    return null;
+  }
+
+  return { titulo, conteudo };
+}
+
+function enviarErroInterno(response, mensagem, error) {
+  console.error(error);
+  response.status(500).json({ erro: mensagem });
+}
 
 app.get("/", (request, response) => {
   response.json({
@@ -26,7 +44,7 @@ app.get("/notas", async (request, response) => {
     const notas = await readNotas();
     response.json(notas);
   } catch (error) {
-    response.status(500).json({ erro: "Nao foi possivel listar as notas." });
+    enviarErroInterno(response, "Nao foi possivel listar as notas.", error);
   }
 });
 
@@ -42,15 +60,15 @@ app.get("/notas/:id", async (request, response) => {
 
     response.json(nota);
   } catch (error) {
-    response.status(500).json({ erro: "Nao foi possivel buscar a nota." });
+    enviarErroInterno(response, "Nao foi possivel buscar a nota.", error);
   }
 });
 
 app.post("/notas", async (request, response) => {
   try {
-    const { titulo, conteudo } = request.body;
+    const dadosNota = normalizarEntradaNota(request.body);
 
-    if (!titulo || !conteudo) {
+    if (!dadosNota) {
       response.status(400).json({ erro: "Titulo e conteudo sao obrigatorios." });
       return;
     }
@@ -58,8 +76,8 @@ app.post("/notas", async (request, response) => {
     const agora = new Date().toISOString();
     const novaNota = {
       id: randomUUID(),
-      titulo,
-      conteudo,
+      titulo: dadosNota.titulo,
+      conteudo: dadosNota.conteudo,
       criadoEm: agora,
       atualizadoEm: agora
     };
@@ -70,15 +88,15 @@ app.post("/notas", async (request, response) => {
 
     response.status(201).json(novaNota);
   } catch (error) {
-    response.status(500).json({ erro: "Nao foi possivel criar a nota." });
+    enviarErroInterno(response, "Nao foi possivel criar a nota.", error);
   }
 });
 
 app.put("/notas/:id", async (request, response) => {
   try {
-    const { titulo, conteudo } = request.body;
+    const dadosNota = normalizarEntradaNota(request.body);
 
-    if (!titulo || !conteudo) {
+    if (!dadosNota) {
       response.status(400).json({ erro: "Titulo e conteudo sao obrigatorios." });
       return;
     }
@@ -93,8 +111,8 @@ app.put("/notas/:id", async (request, response) => {
 
     const notaAtualizada = {
       ...notas[notaIndex],
-      titulo,
-      conteudo,
+      titulo: dadosNota.titulo,
+      conteudo: dadosNota.conteudo,
       atualizadoEm: new Date().toISOString()
     };
 
@@ -103,7 +121,7 @@ app.put("/notas/:id", async (request, response) => {
 
     response.json(notaAtualizada);
   } catch (error) {
-    response.status(500).json({ erro: "Nao foi possivel atualizar a nota." });
+    enviarErroInterno(response, "Nao foi possivel atualizar a nota.", error);
   }
 });
 
@@ -125,8 +143,22 @@ app.delete("/notas/:id", async (request, response) => {
       nota: notaRemovida
     });
   } catch (error) {
-    response.status(500).json({ erro: "Nao foi possivel excluir a nota." });
+    enviarErroInterno(response, "Nao foi possivel excluir a nota.", error);
   }
+});
+
+app.use((request, response) => {
+  response.status(404).json({ erro: "Rota nao encontrada." });
+});
+
+app.use((error, request, response, next) => {
+  if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+    response.status(400).json({ erro: "JSON invalido no corpo da requisicao." });
+    return;
+  }
+
+  console.error(error);
+  response.status(500).json({ erro: "Erro interno do servidor." });
 });
 
 app.listen(port, () => {

@@ -37,11 +37,12 @@ async function readNotas() {
 async function saveNotas(notas) {
   await ensureDataFile();
 
-  writeQueue = writeQueue.then(() =>
+  const writeOperation = writeQueue.catch(() => {}).then(() =>
     writeFile(dataFilePath, JSON.stringify(notas, null, 2), "utf8")
   );
 
-  return writeQueue;
+  writeQueue = writeOperation;
+  return writeOperation;
 }
 
 module.exports = {
