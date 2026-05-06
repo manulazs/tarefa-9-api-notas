@@ -30,6 +30,22 @@ app.get("/notas", async (request, response) => {
   }
 });
 
+app.get("/notas/:id", async (request, response) => {
+  try {
+    const notas = await readNotas();
+    const nota = notas.find((item) => item.id === request.params.id);
+
+    if (!nota) {
+      response.status(404).json({ erro: "Nota nao encontrada." });
+      return;
+    }
+
+    response.json(nota);
+  } catch (error) {
+    response.status(500).json({ erro: "Nao foi possivel buscar a nota." });
+  }
+});
+
 app.post("/notas", async (request, response) => {
   try {
     const { titulo, conteudo } = request.body;
@@ -55,6 +71,61 @@ app.post("/notas", async (request, response) => {
     response.status(201).json(novaNota);
   } catch (error) {
     response.status(500).json({ erro: "Nao foi possivel criar a nota." });
+  }
+});
+
+app.put("/notas/:id", async (request, response) => {
+  try {
+    const { titulo, conteudo } = request.body;
+
+    if (!titulo || !conteudo) {
+      response.status(400).json({ erro: "Titulo e conteudo sao obrigatorios." });
+      return;
+    }
+
+    const notas = await readNotas();
+    const notaIndex = notas.findIndex((item) => item.id === request.params.id);
+
+    if (notaIndex === -1) {
+      response.status(404).json({ erro: "Nota nao encontrada." });
+      return;
+    }
+
+    const notaAtualizada = {
+      ...notas[notaIndex],
+      titulo,
+      conteudo,
+      atualizadoEm: new Date().toISOString()
+    };
+
+    notas[notaIndex] = notaAtualizada;
+    await saveNotas(notas);
+
+    response.json(notaAtualizada);
+  } catch (error) {
+    response.status(500).json({ erro: "Nao foi possivel atualizar a nota." });
+  }
+});
+
+app.delete("/notas/:id", async (request, response) => {
+  try {
+    const notas = await readNotas();
+    const notaIndex = notas.findIndex((item) => item.id === request.params.id);
+
+    if (notaIndex === -1) {
+      response.status(404).json({ erro: "Nota nao encontrada." });
+      return;
+    }
+
+    const [notaRemovida] = notas.splice(notaIndex, 1);
+    await saveNotas(notas);
+
+    response.json({
+      mensagem: "Nota excluida com sucesso.",
+      nota: notaRemovida
+    });
+  } catch (error) {
+    response.status(500).json({ erro: "Nao foi possivel excluir a nota." });
   }
 });
 
